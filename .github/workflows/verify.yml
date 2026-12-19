@@ -25,7 +25,6 @@ jobs:
       - run: python -m unittest discover -s edge -v
   android-device:
     runs-on: ubuntu-latest
-    needs: build
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -39,11 +38,21 @@ jobs:
       - name: Test on an ephemeral emulator
         shell: bash
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
           echo no | avdmanager create avd --force --name DiveCI --package "system-images;android-31;default;x86_64"
-          "$ANDROID_HOME/emulator/emulator" -avd DiveCI -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader_indirect &
+          # Only the emulator needs the KVM group on a hosted Linux runner.
+          launch=()
+          if [[ ! -w /dev/kvm && "$(stat -c %G /dev/kvm)" == kvm ]]; then
+            launch=(sudo -n -u "$USER" -g kvm env "ANDROID_HOME=$ANDROID_HOME" "HOME=$HOME" "PATH=$PATH")
+          fi
+          adb start-server
+          "${launch[@]}" "$ANDROID_HOME/emulator/emulator" -avd DiveCI -no-window -no-snapshot -no-audio -no-boot-anim -gpu swiftshader &
           emulator_pid=$!
-          trap 'kill "$emulator_pid" || true' EXIT
-          timeout 300 adb wait-for-device
-          timeout 300 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 3; done'
+          trap 'adb emu kill || kill "$emulator_pid"' EXIT
+          until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do
+            kill -0 "$emulator_pid" || { echo 'Emulator exited during startup'; exit 1; }
+            if (( SECONDS > 300 )); then echo 'Emulator boot timed out'; exit 1; fi
+            sleep 3
+          done
           adb shell wm dismiss-keyguard
           ./gradlew :app:connectedDebugAndroidTest
