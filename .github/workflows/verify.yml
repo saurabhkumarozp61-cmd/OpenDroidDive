@@ -1,5 +1,8 @@
 name: verify
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 permissions:
   contents: read
 jobs:
@@ -12,8 +15,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0"
       - run: ./gradlew :core:test :providers:test :app:assembleDebug :practice:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug :app:assembleRelease
       - uses: actions/setup-python@v5
         with:
@@ -31,8 +34,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "emulator" "platform-tools" "system-images;android-31;default;x86_64"
+      - run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;35.0.0" "emulator" "platform-tools" "system-images;android-31;default;x86_64"
       - name: Test on an ephemeral emulator
         shell: bash
         run: |
