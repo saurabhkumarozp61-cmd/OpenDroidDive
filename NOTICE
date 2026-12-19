@@ -1,0 +1,6 @@
+OpenDroid Dive is an independent open-source project.
+Project-authored sources are distributed under the MIT license.
+The Gradle wrapper jar and generated launcher scripts originate from Gradle 8.13
+and are covered by its Apache License, Version 2.0. See gradle/LICENSE and gradle/NOTICE.
+Third-party build and runtime libraries keep their own licenses. No upstream
+model weights, API subscriptions or redistribution rights are included.
