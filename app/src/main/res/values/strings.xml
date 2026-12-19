@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">OpenDroid Dive</string>
+    <string name="service_description">Reads controls in your chosen app during a session to offer guidance or carry out one approved action. Remote modes can share filtered labels and reviewed images. Stop at any time.</string>
+    <style name="DiveTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">#0B111A</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
